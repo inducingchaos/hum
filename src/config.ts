@@ -46,13 +46,10 @@ export function profile(): Profile {
   return p;
 }
 
-export type Accent = "red" | "green" | "yellow" | "blue" | "magenta" | "cyan";
-
 export interface Settings {
   cacheCapBytes: number;
   prefetchDepth: number;
   minFreeBytes: number;
-  accent: Accent;
   defaultFilter: string;
 }
 
@@ -60,11 +57,10 @@ const defaults: Settings = {
   cacheCapBytes: 2e9,
   prefetchDepth: 3,
   minFreeBytes: 1e9,
-  accent: "yellow",
   defaultFilter: "",
 };
 
-// Optional gitignored overrides, e.g. { "accent": "cyan" }.
+// Optional gitignored overrides, e.g. { "cacheCapBytes": 5e9 }.
 // The profile's defaultFilter applies unless config.local.json sets one.
 function loadSettings(): Settings {
   const base = { ...defaults, defaultFilter: loadProfileQuietly()?.defaultFilter ?? "" };

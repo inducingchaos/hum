@@ -182,3 +182,9 @@ Created the private GitHub repo (now `inducingchaos/hum`, public since turn 16) 
 
 - After a context compaction, finished turn 20's work in the other repo: its iOS CI passed all UI tests, and the branch was merged to that repo's `main`. Nothing in hum changed except this log.
 - **Next:** unchanged from turn 17.
+
+## 2026-10-07 · Turn 22: accent hard-set to #FF8000 (model: Sonnet 5.5)
+
+- Owner asked for the accent to be a hard-set #FF8000. Web (`--accent`) and iOS (`Term.accent`, AccentColor asset) were already #FF8000; the CLI used a configurable ANSI colour. Now `src/ui/theme.ts` emits truecolor `38;2;255;128;0` and the `accent` setting (type, default, README example) is removed.
+- Checks: cloud container has no `node_modules`, so `pnpm typecheck` (missing bun types) and the web test file (missing fflate) fail as they did before the change; the other 47 CLI tests pass. TUI is not run here (Mac-only suites), so the owner should eyeball `pnpm play` for the colour.
+- **Next:** unchanged from turn 17.

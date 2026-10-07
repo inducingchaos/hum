@@ -92,7 +92,7 @@ pnpm play                # first run indexes the library
 | `pnpm test:keys` | press F7/F8/F9 to check media keys (audible, quiet) |
 | `pnpm typecheck` | TypeScript |
 
-Settings can be overridden in a gitignored `config.local.json`, e.g. `{ "accent": "cyan", "cacheCapBytes": 5e9 }`.
+Settings can be overridden in a gitignored `config.local.json`, e.g. `{ "cacheCapBytes": 5e9 }`.
 
 Docs: `docs/plan.md` (CLI design), `docs/plan-ios.md` (iOS app), `docs/plan-web.md` (PWA), `docs/kb/` (project knowledge base), `AGENTS.md` (rules for coding agents).
 
