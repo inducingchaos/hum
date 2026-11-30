@@ -195,3 +195,10 @@ Created the private GitHub repo (now `inducingchaos/hum`, public since turn 16) 
 - Changed: `src/ui/theme.ts` (accent truecolor white), `web/src/style.css`, `web/public/{icon.svg,manifest.webmanifest}`, `web/index.html` (PWA frozen: code only, no deploy), `ios/Hum/UI/Terminal/Terminal.swift` (palette), `ios/Hum/UI/Native/Native.swift` (`.orange` → accent), AccentColor asset (light `#404040`, dark white), app icon PNG (pixel remap, orange bar → white, greys only).
 - TUI and iOS look not eyeballed here: owner should glance at `pnpm play` and the next iOS CI screenshots.
 - **Next:** unchanged from turn 17.
+
+## 2026-11-30 · Turn 23b: semantic grey tiers (model: Opus 5.5)
+
+- Owner liked the monochrome look and asked (terminal UI mainly, synced everywhere) for brightness to carry meaning: played dimmer, up next at body grey, now/paused brightest, disabled toggles like played. Done as four tiers taken from ALTERED's site, D20.
+- Rendered the TUI player view with a stub player and fixture-style names to check it (not committed). `pnpm test` 50/50, `pnpm typecheck`, `pnpm web:check` green; iOS on CI.
+- **Mac-only suites touched** (TUI styles, `e2e/smoke.exp` regexes): owner runs `pnpm test:e2e` and eyeballs `pnpm play`.
+- **Next:** unchanged from turn 17.

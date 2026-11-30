@@ -21,7 +21,7 @@ export function NowView() {
     <div class="now">
       <div class="hero">
         <div class="title">{t ? t.name : "—"}</div>
-        <div class="dim">{t ? albumOf(t) : ""}</div>
+        <div>{t ? albumOf(t) : ""}</div>
       </div>
 
       <div class="progress">

@@ -12,31 +12,34 @@ export const MARK: Record<CacheMark, string> = { cached: "●", downloading: "�
 
 export function statusLabel(p: Player): Span {
   switch (p.status) {
-    case "playing": return ["▶ PLAYING", "accentBold"];
-    case "buffering": return ["▶ BUFFERING", "accent"];
-    case "paused": return ["❚❚ PAUSED", "bold"];
-    case "ended": return ["■ END OF QUEUE", "bold"];
-    default: return ["■ STOPPED", "dim"];
+    case "playing": return ["▶ PLAYING", "strong"];
+    case "buffering": return ["▶ BUFFERING", "bright"];
+    case "paused": return ["❚❚ PAUSED", "strong"];
+    case "ended": return ["■ END OF QUEUE", "strong"];
+    default: return ["■ STOPPED", "mid"];
   }
 }
+
+// Toggles: on is body text (75%), off is secondary (50%), like played names.
+const toggle = (on: boolean): Style => (on ? "none" : "mid");
 
 // A song name padded to `w` columns, with the heart right after it for favourites.
 export function nameCell(name: string, fav: boolean, w: number, st: Style = "none"): Span[] {
   const t = truncate(name, fav ? w - 2 : w);
   const used = width(t) + (fav ? 2 : 0);
-  return [[t, st], [fav ? " ♥" : "", "accent"], [" ".repeat(Math.max(0, w - used))]];
+  return [[t, st], [fav ? " ♥" : "", st === "mid" ? "mid" : "bright"], [" ".repeat(Math.max(0, w - used))]];
 }
 
 export function modeSpans(p: Player): Span[] {
   const q = p.queue;
   return [
-    ["SHUF", q.shuffle ? "accent" : "dim"],
+    ["SHUF", toggle(q.shuffle)],
     ["   "],
-    [`RPT:${q.repeat.toUpperCase()}`, q.repeat === "off" ? "dim" : "accent"],
+    [`RPT:${q.repeat.toUpperCase()}`, toggle(q.repeat !== "off")],
     ["   "],
-    ["DEDUP", p.dedupe ? "accent" : "dim"],
+    ["DEDUP", toggle(p.dedupe)],
     ["   "],
-    [`VOL ${p.volume}`, p.volume === 0 ? "dim" : "none"],
+    [`VOL ${p.volume}`, toggle(p.volume > 0)],
   ];
 }
 
@@ -45,22 +48,22 @@ export function playerView(p: Player, w: number, h: number): string[] {
   const inner = w - 2;
   const lines: string[] = [blank(w)];
   if (!t) {
-    lines.push(row(w, [[" NOTHING QUEUED", "bold"]]), row(w, [[" press / to pick a filter", "dim"]]));
+    lines.push(row(w, [[" NOTHING QUEUED", "strong"]]), row(w, [[" press / to pick a filter", "mid"]]));
   } else {
-    lines.push(row(w, [[" "], [t.name.toUpperCase(), "bold"], [p.isFav(t.id) ? "  ♥" : "", "accent"]]));
-    lines.push(row(w, [[` ${albumOf(t)}`, "dim"]]));
+    lines.push(row(w, [[" "], [t.name.toUpperCase(), "strong"], [p.isFav(t.id) ? "  ♥" : "", "bright"]]));
+    lines.push(row(w, [[` ${albumOf(t)}`, "none"]]));
     lines.push(blank(w));
     const time = `${fmtTime(p.pos)} / ${fmtTime(p.dur)}`;
     const barW = Math.max(4, inner - width(time) - 2);
     const filled = p.dur > 0 ? Math.round((Math.min(p.pos, p.dur) / p.dur) * barW) : 0;
-    lines.push(row(w, [[" "], ["█".repeat(filled), "accent"], ["░".repeat(barW - filled), "dim"], ["  "], [time]]));
+    lines.push(row(w, [[" "], ["█".repeat(filled), "bright"], ["░".repeat(barW - filled), "faint"], ["  "], [time]]));
   }
   lines.push(blank(w));
   const q = p.queue;
-  const where: Span[] = q.order.length ? [[`${(q.cursor + 1).toLocaleString()} / ${q.order.length.toLocaleString()} `, "dim"]] : [];
+  const where: Span[] = q.order.length ? [[`${(q.cursor + 1).toLocaleString()} / ${q.order.length.toLocaleString()} `, "mid"]] : [];
   lines.push(row(w, [[" "], statusLabel(p), ["   "], ...modeSpans(p)], where));
   const f = p.filterText;
-  lines.push(row(w, [[" FILTER  ", "dim"], [f || "everything"], [` · ${plural(p.pool.length, "song")}`, "dim"]]));
+  lines.push(row(w, [[" FILTER  ", "mid"], [f || "everything"], [` · ${plural(p.pool.length, "song")}`, "mid"]]));
   lines.push(blank(w));
 
   // The last row stays empty: breathing room, and the filter prompt draws there.
@@ -74,11 +77,12 @@ export function playerView(p: Player, w: number, h: number): string[] {
 function rolling(p: Player, curId: string, w: number, rows: number): string[] {
   if (rows < 3) return [];
   const nameW = Math.min(36, Math.floor((w - 14) * 0.55));
-  const line = (label: string, labelSt: Style, mark: Span, id: string | undefined, nameSt: Style, text?: string) => {
+  // Each row: label, mark, name, tags. Played: 50% names, 25% tags. Now: 100% bold, 75% tags. Next: 75% names, 50% tags.
+  const line = (label: string, labelSt: Style, mark: Span, id: string | undefined, nameSt: Style, tagSt: Style, text?: string) => {
     const n = id ? p.track(id) : undefined;
     const left: Span[] = [[` ${padLeft(label, 9)} `, labelSt], mark, [" "]];
-    if (!n) return row(w, [...left, [text ?? "", "dim"]]);
-    return row(w, [...left, ...nameCell(n.name, p.isFav(n.id), nameW, nameSt), ["  "], [folderOf(n), "dim"]]);
+    if (!n) return row(w, [...left, [text ?? "", "faint"]]);
+    return row(w, [...left, ...nameCell(n.name, p.isFav(n.id), nameW, nameSt), ["  "], [folderOf(n), tagSt]]);
   };
 
   const above = Math.min(6, Math.floor((rows - 1) / 2)); // tall terminals give the extra rows to up next
@@ -88,13 +92,13 @@ function rolling(p: Player, curId: string, w: number, rows: number): string[] {
   const next = p.queue.upcoming(below);
 
   const out: string[] = Array.from({ length: above - Math.max(1, played.length) }, () => blank(w));
-  if (!played.length) out.push(line("↑ PLAYED", "dim", [" "], undefined, "dim", "— nothing yet"));
-  played.forEach((id, i) => out.push(line(i === 0 ? "↑ PLAYED" : "", "dim", [" "], id, "dim")));
-  out.push(line("NOW", "accentBold", ["▶", "accentBold"], curId, "accentBold"));
-  if (!next.length) out.push(line("↓ NEXT", "dim", [" "], undefined, "dim", "— end of queue"));
+  if (!played.length) out.push(line("↑ PLAYED", "faint", [" "], undefined, "mid", "faint", "— nothing yet"));
+  played.forEach((id, i) => out.push(line(i === 0 ? "↑ PLAYED" : "", "faint", [" "], id, "mid", "faint")));
+  out.push(line("NOW", "strong", ["▶", "strong"], curId, "strong", "none"));
+  if (!next.length) out.push(line("↓ NEXT", "mid", [" "], undefined, "none", "mid", "— end of queue"));
   next.forEach((id, i) => {
     const mark = p.mark(id);
-    out.push(line(i === next.length - 1 ? "↓ NEXT" : "", "dim", [MARK[mark], mark === "cached" ? "accent" : "dim"], id, "none"));
+    out.push(line(i === next.length - 1 ? "↓ NEXT" : "", "mid", [MARK[mark], mark === "cached" ? "mid" : "faint"], id, "none", "mid"));
   });
   return out;
 }

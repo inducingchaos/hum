@@ -118,7 +118,7 @@ export class TreeState {
 export function treeView(tree: TreeState, playingId: string | undefined, w: number, h: number): string[] {
   const rows = tree.rows();
   const lines: string[] = [
-    row(w, [[" TREE  ", "bold"], ["tracks/", "dim"]], [[`${tree.total.toLocaleString()} FILES `, "dim"]]),
+    row(w, [[" TREE  ", "strong"], ["tracks/", "mid"]], [[`${tree.total.toLocaleString()} FILES `, "mid"]]),
   ];
   const listH = h - 1;
   const top = tree.list.window(rows.length, listH);
@@ -131,16 +131,16 @@ export function treeView(tree: TreeState, playingId: string | undefined, w: numb
     if (r.folder) {
       left = `${indent}${tree.open.has(r.folder.key) ? "▾" : "▸"} ${r.folder.name}`;
       right = `${r.folder.count.toLocaleString()} `;
-      if (r.depth === 0) st = "bold";
+      if (r.depth === 0) st = "label";
     } else {
       const t = r.file!;
       const playing = t.id === playingId;
       left = `${indent}${playing ? "▶" : " "} ${tree.raw ? t.fileName : t.name}`;
       right = `${fmtTime(t.duration)} `;
-      st = playing ? "accent" : "none";
+      st = playing ? "strong" : "none";
     }
     if (i === tree.list.sel) lines.push(row(w, [[pad(left, w - right.length) + right, "inverse"]]));
-    else lines.push(row(w, [[left, st]], [[right, r.file ? "dim" : st]]));
+    else lines.push(row(w, [[left, st]], [[right, r.file ? "mid" : st]]));
   }
   while (lines.length < h) lines.push(blank(w));
   return lines.slice(0, h);

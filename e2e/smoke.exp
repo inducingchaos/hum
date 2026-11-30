@@ -1,5 +1,6 @@
 #!/usr/bin/expect -f
 # End-to-end smoke test in a real PTY (macOS built-in expect). Muted, separate state file.
+# Gaps between labels allow for truecolor escape codes (~20 chars each, D20).
 # Run with e2e/run.sh (it sets the HUM_E2E_* values from your library).
 set timeout 15
 set env(HUM_MUTE) 1
@@ -17,12 +18,12 @@ proc check {label pattern} {
 spawn bun src/main.ts {*}$env(HUM_E2E_PAIR)
 check "first frame" "⏻"
 check "filter from args" $env(HUM_E2E_PAIR)
-check "rolling list: played / now / next" "↑ PLAYED.*NOW.{0,20}▶.*↓ NEXT"
+check "rolling list: played / now / next" "↑ PLAYED.*NOW.{0,60}▶.*↓ NEXT"
 check "starts playing" "PLAYING"
 send "l"
 check "like" "♥ LIKED"
 send "4"
-check "favourites view" "FAVOURITES.{0,12}1 song "
+check "favourites view" "FAVOURITES.{0,60}1 song "
 send "x"
 check "unlike from the list" "nothing yet"
 send "1"
@@ -46,7 +47,7 @@ check "filter prompt" "FILTER ›"
 send $env(HUM_E2E_AMBIG)
 check "ambiguous prefix" $env(HUM_E2E_AMBIG_HINT)
 send "\025all\r"
-check "all clears the filter" "FILTER.{0,12}everything"
+check "all clears the filter" "FILTER.{0,60}everything"
 send "/"
 send "$env(HUM_E2E_TAB_IN)\t"
 check "tab completes" $env(HUM_E2E_TAB_OUT)

@@ -34,8 +34,8 @@ export function helpView(w: number, h: number): string[] {
   const spaced = rows + HELP.length + 1 <= h; // blank lines between groups only when they fit
   const lines: string[] = rows < h ? [blank(w)] : [];
   for (const [group, keys] of HELP) {
-    lines.push(row(w, [[` ${group}`, "accentBold"]]));
-    for (const [k, what] of keys) lines.push(row(w, [["   "], [pad(k, 12), "bold"], [what]]));
+    lines.push(row(w, [[` ${group}`, "strong"]]));
+    for (const [k, what] of keys) lines.push(row(w, [["   "], [pad(k, 12), "label"], [what]]));
     if (spaced) lines.push(blank(w));
   }
   while (lines.length < h) lines.push(blank(w));

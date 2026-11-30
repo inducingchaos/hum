@@ -62,7 +62,7 @@ export class App {
   }
 
   frame(w: number, h: number): string[] {
-    if (w < 60 || h < 12) return [row(w, [["TOO SMALL", "bold"]]), ...Array.from({ length: h - 1 }, () => blank(w))];
+    if (w < 60 || h < 12) return [row(w, [["TOO SMALL", "strong"]]), ...Array.from({ length: h - 1 }, () => blank(w))];
     const bodyH = h - 2;
     let body: string[];
     if (this.help) body = helpView(w, bodyH);
@@ -80,37 +80,37 @@ export class App {
 
   private header(w: number): string {
     const name = this.help ? "KEYS" : VIEW_NAME[this.view];
-    const left: Span[] = [[` ${profile().label.toUpperCase()} `, "accentBold"]];
-    if (name) left.push(["· ", "dim"], [`${name} `, "bold"]);
-    return row(w, left, [[" ⏻ ", "accent"]], "─", "dim");
+    const left: Span[] = [[` ${profile().label.toUpperCase()} `, "label"]];
+    if (name) left.push(["· ", "faint"], [`${name} `, "strong"]);
+    return row(w, left, [[" ⏻ ", "mid"]], "─", "faint");
   }
 
   private footer(w: number): string {
     const p = this.p;
     const flags: Span[] = [];
-    const flag = (text: string) => flags.push([` ${text} `, "accentBold"], ["─", "dim"]);
+    const flag = (text: string) => flags.push([` ${text} `, "strong"], ["─", "faint"]);
     if (p.authExpired) flag("DROPBOX AUTH EXPIRED · run pnpm auth start");
     else if (p.offline) flag("OFFLINE");
     if (p.diskLow) flag("DISK LOW · PREFETCH PAUSED");
     if (this.notice) flag(this.notice);
-    return row(w, [["─", "dim"], ...flags], [[" ? KEYS ", "dim"], ["─", "dim"]], "─", "dim");
+    return row(w, [["─", "faint"], ...flags], [[" ? KEYS ", "mid"], ["─", "faint"]], "─", "faint");
   }
 
   // Filter prompt or confirm line, drawn over the last body row.
   private bottomLine(w: number): string | null {
     if (this.confirmClear) {
       const c = this.p.cache;
-      return row(w, [[" CLEAR CACHED AUDIO? ", "accentBold"], [`${c.count} tracks · ${fmtBytes(c.totalBytes)}   `], ["y / n", "bold"]]);
+      return row(w, [[" CLEAR CACHED AUDIO? ", "strong"], [`${c.count} tracks · ${fmtBytes(c.totalBytes)}   `], ["y / n", "strong"]]);
     }
     if (this.prompt === null) return null;
     const { parsed, count } = this.p.previewFilter(this.prompt);
     const right: Span[] = [];
     const bad = parsed.terms.find((t) => t.kind !== "ok");
-    if (bad?.kind === "ambiguous") right.push([`${bad.term}? ${bad.matches.join(" · ")} `, "accent"]);
-    else if (bad) right.push([`${bad.term}? no such folder `, "accent"]);
-    else right.push([`→ ${plural(count, "song")} `, count ? "dim" : "accent"]);
-    const hint: Span[] = this.prompt ? [] : [[` now: ${this.p.filterText || "everything"} · all = everything · TAB completes`, "dim"]];
-    return row(w, [[" FILTER › ", "accentBold"], [this.prompt], ["█", "accent"], ...hint], right);
+    if (bad?.kind === "ambiguous") right.push([`${bad.term}? ${bad.matches.join(" · ")} `, "bright"]);
+    else if (bad) right.push([`${bad.term}? no such folder `, "bright"]);
+    else right.push([`→ ${plural(count, "song")} `, count ? "mid" : "bright"]);
+    const hint: Span[] = this.prompt ? [] : [[` now: ${this.p.filterText || "everything"} · all = everything · TAB completes`, "mid"]];
+    return row(w, [[" FILTER › ", "strong"], [this.prompt], ["█", "bright"], ...hint], right);
   }
 
   // ---- keys ----

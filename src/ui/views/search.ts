@@ -22,9 +22,9 @@ export class SearchState {
 
 export function searchView(s: SearchState, p: Player, w: number, h: number): string[] {
   const lines: string[] = [
-    row(w, [[" SEARCH › ", "bold"], [s.query], ["█", "accent"]], s.query ? [[`${s.results.length}${s.results.length === LIMIT ? "+" : ""} `, "dim"]] : []),
+    row(w, [[" SEARCH › ", "strong"], [s.query], ["█", "bright"]], s.query ? [[`${s.results.length}${s.results.length === LIMIT ? "+" : ""} `, "mid"]] : []),
   ];
-  if (!s.query) lines.push(row(w, [["   names and tags · ENTER plays · ESC back", "dim"]]));
+  if (!s.query) lines.push(row(w, [["   names and tags · ENTER plays · ESC back", "mid"]]));
   const listH = h - lines.length;
   const top = s.list.window(s.results.length, listH);
   for (let i = top; i < Math.min(s.results.length, top + listH); i++) {
@@ -32,7 +32,7 @@ export function searchView(s: SearchState, p: Player, w: number, h: number): str
     const right = ` ${folderOf(t)} `;
     const left = `   ${t.name}${p.isFav(t.id) ? " ♥" : ""}`;
     if (i === s.list.sel) lines.push(row(w, [[pad(left, w - right.length) + right, "inverse"]]));
-    else lines.push(row(w, [[left]], [[right, "dim"]]));
+    else lines.push(row(w, [[left]], [[right, "mid"]]));
   }
   while (lines.length < h) lines.push(blank(w));
   return lines.slice(0, h);

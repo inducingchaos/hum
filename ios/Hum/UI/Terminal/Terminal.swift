@@ -1,6 +1,8 @@
 // Look B, "Terminal" (plan-ios §8): the PWA's look, 1:1. Monochrome, Geist
 // Mono at one size (13 pt, no Dynamic Type on purpose), rows padded 1ch × 3ch,
-// hairline rules, ALTERED's monochrome palette (greys on its 1/64 ratios, no colour). Native underneath: haptics, context menus,
+// hairline rules, ALTERED's monochrome palette (D19, D20): greys only, four text
+// tiers like its site and the CLI: hi 100% (what matters), fg 75% (body, up next,
+// toggles on), mid 50% (secondary, played, toggles off), dim 25% (faint). Native underneath: haptics, context menus,
 // the system route picker, safe areas.
 import AuthenticationServices
 import HumCore
@@ -11,10 +13,11 @@ enum Term {
   static let row = Color(hex: 0x171717)  // fg at 2/64 over bg
   static let press = Color(hex: 0x1B1B1B)  // fg at 3/64
   static let line = Color(hex: 0x1F1F1F)  // fg at 4/64, ALTERED's border
-  static let fg = Color(hex: 0xFFFFFF)
-  static let mid = Color(hex: 0x9F9F9F)  // 40/64
-  static let dim = Color(hex: 0x606060)  // 24/64
-  static let accent = Color(hex: 0xFFFFFF)  // monochrome: the highlight is the foreground
+  static let hi = Color(hex: 0xFFFFFF)
+  static let fg = Color(hex: 0xC3C3C3)  // 48/64 over bg
+  static let mid = Color(hex: 0x888888)  // 32/64 over bg
+  static let dim = Color(hex: 0x4C4C4C)  // 16/64 over bg
+  static let accent = hi  // monochrome: the highlight is the brightest grey
   static let size: CGFloat = 13
   static let ch: CGFloat = 7.8  // Geist Mono's advance is 0.6 em
   static let px = ch * 3
@@ -49,8 +52,9 @@ struct TermPress: ButtonStyle {
 }
 
 extension View {
-  func term(_ color: Color = Term.fg, bold: Bool = false) -> some View {
-    font(Term.font(bold)).foregroundStyle(color)
+  func term(_ color: Color? = nil, bold: Bool = false) -> some View {
+    // Bold is what matters most, so it defaults to the brightest tier.
+    font(Term.font(bold)).foregroundStyle(color ?? (bold ? Term.hi : Term.fg))
   }
 }
 
@@ -91,7 +95,7 @@ struct TermRoot: View {
       haptic.impactOccurred()
       tab = t
     } label: {
-      Text(label).term(tab == t ? Term.fg : Term.dim)
+      Text(label).term(tab == t ? Term.hi : Term.mid)
         .frame(maxWidth: .infinity)
         .padding(.vertical, Term.py * 1.75)
     }
@@ -105,10 +109,10 @@ struct TermHeader: View {
 
   var body: some View {
     HStack(spacing: Term.ch * 2) {
-      Text("hum").term(bold: true)
-      if let label = app.profile?.label, label != "hum" { Text(label).term(Term.dim) }
+      Text("hum").term(Term.fg, bold: true)
+      if let label = app.profile?.label, label != "hum" { Text(label).term(Term.mid) }
       Spacer(minLength: 0)
-      if !app.syncStatus.isEmpty { Text(app.syncStatus).term(Term.dim).lineLimit(1).truncationMode(.tail) }
+      if !app.syncStatus.isEmpty { Text(app.syncStatus).term(Term.mid).lineLimit(1).truncationMode(.tail) }
     }
     .lineLimit(1)
     .padding(.horizontal, Term.px)
@@ -163,7 +167,7 @@ struct TermNow: View {
     VStack(alignment: .leading, spacing: 0) {
       VStack(alignment: .leading, spacing: 0) {
         Text(p.current?.name ?? "—").term(bold: true).accessibilityIdentifier("title")
-        Text(p.current?.album ?? "").term(Term.dim)
+        Text(p.current?.album ?? "").term(Term.fg)
       }
       .padding(.horizontal, Term.px)
       .padding(.top, Term.py * 2)
@@ -185,7 +189,7 @@ struct TermNow: View {
       GeometryReader { g in
         ZStack(alignment: .leading) {
           Rectangle().fill(Term.line).frame(height: 2)
-          Rectangle().fill(Term.fg).frame(width: g.size.width * frac, height: 2)
+          Rectangle().fill(Term.hi).frame(width: g.size.width * frac, height: 2)
         }
         .frame(maxHeight: .infinity)
         .contentShape(Rectangle())
@@ -209,7 +213,7 @@ struct TermNow: View {
     HStack(spacing: 0) {
       HStack(spacing: 0) {
         if p.playing { Text("● ").term(Term.accent) }
-        Text(p.statusText).term(Term.mid)
+        Text(p.statusText).term(bold: true)
       }
       .padding(.vertical, Term.py)
       .padding(.horizontal, Term.ch)
@@ -217,7 +221,7 @@ struct TermNow: View {
       toggle(p.repeatLabel, on: p.queue.repeat != .off) { p.cycleRepeat() }
       toggle("Dedupe", on: p.dedupeOn) { p.toggleDedupe() }
       Spacer(minLength: 0)
-      Text("\((p.queue.cursor + 1).formatted())/\(p.queue.order.count.formatted())").term(Term.dim)
+      Text("\((p.queue.cursor + 1).formatted())/\(p.queue.order.count.formatted())").term(Term.mid)
         .padding(.vertical, Term.py).padding(.horizontal, Term.ch)
     }
     .lineLimit(1)
@@ -226,7 +230,7 @@ struct TermNow: View {
 
   private func toggle(_ label: String, on: Bool, _ action: @escaping () -> Void) -> some View {
     Button(action: action) {
-      Text(label).term(on ? Term.fg : Term.dim).padding(.vertical, Term.py).padding(.horizontal, Term.ch)
+      Text(label).term(on ? Term.fg : Term.mid).padding(.vertical, Term.py).padding(.horizontal, Term.ch)
     }
     .buttonStyle(TermPress())
     .accessibilityIdentifier("toggle.\(label.lowercased())")
@@ -237,10 +241,10 @@ struct TermNow: View {
       editing = true
     } label: {
       HStack(spacing: Term.ch * 2) {
-        Text("Filter").term(Term.dim)
+        Text("Filter").term(Term.mid)
         Text(p.filterText.isEmpty ? "everything" : p.filterText).term().truncationMode(.tail)
         Spacer(minLength: 0)
-        Text(plural(p.poolSize, "song")).term(Term.dim)
+        Text(plural(p.poolSize, "song")).term(Term.mid)
       }
       .lineLimit(1)
       .padding(.horizontal, Term.px)
@@ -264,10 +268,10 @@ struct TermRolling: View {
       LazyVStack(alignment: .leading, spacing: 0) {
         if !played.isEmpty { TermSect(text: "Played") }
         ForEach(Array(played.enumerated()), id: \.offset) { _, id in
-          TermRow(p: p, id: id, mark: "", markColor: Term.dim, nameColor: Term.dim) { p.playNow(id) }
+          TermRow(p: p, id: id, mark: "", markColor: Term.dim, nameColor: Term.mid, tagColor: Term.dim) { p.playNow(id) }
         }
         if let cur = p.queue.current {
-          TermRow(p: p, id: cur, mark: "▶\u{FE0E}", markColor: Term.accent, bold: true, band: true, action: nil)
+          TermRow(p: p, id: cur, mark: "▶\u{FE0E}", markColor: Term.accent, nameColor: Term.hi, tagColor: Term.fg, bold: true, band: true, action: nil)
         }
         if !next.isEmpty { TermSect(text: "Next") }
         ForEach(Array(next.enumerated()), id: \.offset) { _, id in
@@ -284,7 +288,7 @@ struct TermSect: View {
   let text: String
 
   var body: some View {
-    Text(text).term(Term.dim).frame(maxWidth: .infinity, alignment: .leading)
+    Text(text).term(Term.mid).frame(maxWidth: .infinity, alignment: .leading)
       .padding(.horizontal, Term.px).padding(.top, Term.py).padding(.bottom, 2)
   }
 }
@@ -295,6 +299,7 @@ struct TermRow: View {
   var mark: String
   var markColor: Color = Term.dim
   var nameColor: Color = Term.fg
+  var tagColor: Color = Term.mid
   var bold = false
   var band = false
   var action: (() -> Void)?
@@ -308,7 +313,7 @@ struct TermRow: View {
           Text(mark).term(markColor).frame(width: Term.ch, alignment: .leading)
           Text(t.name + (p.liked(id) ? " ♥\u{FE0E}" : "")).term(nameColor, bold: bold).layoutPriority(1)
           Spacer(minLength: 0)
-          Text(t.dims.dropFirst().joined(separator: " / ")).term(Term.dim)
+          Text(t.dims.dropFirst().joined(separator: " / ")).term(tagColor)
         }
         .lineLimit(1)
         .padding(.horizontal, Term.px)
@@ -339,14 +344,14 @@ struct TermFilter: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 0) {
         HStack(spacing: Term.ch * 2) {
-          Text("Filter").term(Term.dim)
-          TextField("", text: $draft, prompt: Text("everything").foregroundStyle(Term.dim))
+          Text("Filter").term(Term.mid)
+          TextField("", text: $draft, prompt: Text("everything").foregroundStyle(Term.mid))
             .font(Term.font()).foregroundStyle(Term.fg)
             .textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.go)
             .onSubmit(apply)
             .accessibilityIdentifier("filter.field")
           if !words.isEmpty {
-            Button("Clear") { draft = "" }.buttonStyle(TermPress()).term(Term.dim)
+            Button("Clear") { draft = "" }.buttonStyle(TermPress()).term(Term.mid)
           }
         }
         .padding(.horizontal, Term.px)
@@ -354,7 +359,7 @@ struct TermFilter: View {
         .overlay(alignment: .bottom) { HLine() }
         ForEach(Array(p.dimensions.enumerated()), id: \.offset) { i, dim in
           VStack(alignment: .leading, spacing: Term.ch * 0.5) {
-            Text(dim).term(Term.dim)
+            Text(dim).term(Term.mid)
             FlowLayout(spacing: Term.ch, lineSpacing: Term.ch) {
               ForEach(i < p.facets.count ? p.facets[i] : [], id: \.self) { v in
                 chip(v, on: words.contains(v), available: i < avail.count && avail[i].contains(v))
@@ -394,7 +399,7 @@ struct TermFilter: View {
       draft = Draft.toggle(v, in: draft)
       err = ""
     } label: {
-      Text(v).term(on ? Term.fg : available ? Term.mid : Term.dim.opacity(0.5))
+      Text(v).term(on ? Term.fg : available ? Term.mid : Term.dim)
         .padding(.vertical, Term.ch * 0.5)
         .padding(.horizontal, Term.ch * 1.25)
         .background(on ? Term.row : Color.clear)
@@ -422,7 +427,7 @@ struct TermQueue: View {
         TermSect(text: "\(p.queue.order.count.formatted()) in queue · \(p.queue.shuffle ? "shuffled" : "in order")")
         ForEach(Array(ids.enumerated()), id: \.offset) { i, id in
           if i == 0 {
-            TermRow(p: p, id: id, mark: "▶\u{FE0E}", markColor: Term.accent, bold: true, band: true, action: nil)
+            TermRow(p: p, id: id, mark: "▶\u{FE0E}", markColor: Term.accent, nameColor: Term.hi, tagColor: Term.fg, bold: true, band: true, action: nil)
           } else {
             let m = Mark.of(id, p)
             TermRow(p: p, id: id, mark: m, markColor: m == "●" ? Term.mid : Term.dim) { p.jumpTo(start + i) }
@@ -465,10 +470,10 @@ struct TermSys: View {
           ("Clear cache", false, { confirmClear = true }),
           ("Sign out", false, { confirmSignOut = true }),
         ])
-        Text("Log · newest first · [bg] = locked or in the background").term(Term.dim)
+        Text("Log · newest first · [bg] = locked or in the background").term(Term.mid)
           .padding(.horizontal, Term.px).padding(.top, Term.py * 2).padding(.bottom, Term.py)
         ForEach(Array(EventLog.shared.lines.reversed().enumerated()), id: \.offset) { _, l in
-          Text("\(Text(EventLog.clock(l.t)).foregroundStyle(Term.dim))\(Text("\(l.bg ? " [bg]" : "") \(l.msg)").foregroundStyle(l.bg ? Term.mid : Term.fg))")
+          Text("\(Text(EventLog.clock(l.t)).foregroundStyle(Term.mid))\(Text("\(l.bg ? " [bg]" : "") \(l.msg)").foregroundStyle(l.bg ? Term.mid : Term.fg))")
             .font(Term.font())
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Term.px)
@@ -487,7 +492,7 @@ struct TermSys: View {
 
   private func kv(_ k: String, _ v: String) -> some View {
     HStack(alignment: .firstTextBaseline, spacing: Term.ch * 2) {
-      Text(k).term(Term.dim)
+      Text(k).term(Term.mid)
       Spacer(minLength: 0)
       Text(v).term().multilineTextAlignment(.trailing)
     }
@@ -539,10 +544,10 @@ struct TermSignIn: View {
       ScrollView {
         VStack(alignment: .leading, spacing: Term.py * 2) {
           Text("Your music library, from your Dropbox.").term()
-          Text("Read-only. The sign-in stays on this phone.").term(Term.dim)
+          Text("Read-only. The sign-in stays on this phone.").term(Term.mid)
           if !app.error.isEmpty { Text(app.error).term(Term.accent).accessibilityIdentifier("error") }
           if app.profile == nil {
-            Text("First, paste your library profile (JSON).").term(Term.dim)
+            Text("First, paste your library profile (JSON).").term(Term.mid)
             TextEditor(text: $profileText)
               .font(Term.font()).foregroundStyle(Term.fg)
               .scrollContentBackground(.hidden)
@@ -568,8 +573,8 @@ struct TermSignIn: View {
             }
             .buttonStyle(TermPress())
             if codeMode {
-              Text("Allow access, copy the code Dropbox shows, paste it here.").term(Term.dim)
-              TextField("", text: $code, prompt: Text("Code").foregroundStyle(Term.dim))
+              Text("Allow access, copy the code Dropbox shows, paste it here.").term(Term.mid)
+              TextField("", text: $code, prompt: Text("Code").foregroundStyle(Term.mid))
                 .font(Term.font()).foregroundStyle(Term.fg)
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
                 .padding(.vertical, Term.py)
@@ -608,7 +613,7 @@ struct TermSyncing: View {
   var body: some View {
     VStack(spacing: 0) {
       TermHeader()
-      Text(app.syncMessage.isEmpty ? "SYNCING" : app.syncMessage).term(Term.dim)
+      Text(app.syncMessage.isEmpty ? "SYNCING" : app.syncMessage).term(Term.mid)
         .padding(Term.px)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
