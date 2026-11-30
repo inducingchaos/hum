@@ -209,3 +209,10 @@ Created the private GitHub repo (now `inducingchaos/hum`, public since turn 16) 
 - Checked with a stub render of the TUI player view (scratch only). `pnpm test`, `pnpm typecheck`, `pnpm web:check` green; iOS on CI.
 - **Mac-only:** owner eyeballs `pnpm play`, runs `pnpm test:e2e`.
 - **Next:** unchanged from turn 17.
+
+## 2026-11-30 · Turn 23d: 50% body, ghost rules, quieter details (model: Opus 5.5)
+
+- Owner's final revision for now, D22: body level to 50% (32/64), new experimental 12.5% level for the header/footer rules, brand dim, title heart and now-row NOW/▶/heart at 50%, title tags dim, disabled toggles back to 50%, cache marks always dim, play-state icon at 50%. Synced to web and iOS Terminal.
+- Stub render checked (scratch only). `pnpm test`, `pnpm typecheck`, `pnpm web:check` green; iOS on CI.
+- **Mac-only:** owner eyeballs `pnpm play`, runs `pnpm test:e2e` (the status label is now two spans; the e2e only matches the word).
+- **Next:** owner sees how they like it; unchanged from turn 17 otherwise.

@@ -80,20 +80,20 @@ export class App {
 
   private header(w: number): string {
     const name = this.help ? "KEYS" : VIEW_NAME[this.view];
-    const left: Span[] = [[` ${profile().label.toUpperCase()} `, "label"]];
+    const left: Span[] = [[` ${profile().label.toUpperCase()} `, "brand"]];
     if (name) left.push(["· ", "faint"], [`${name} `, "strong"]);
-    return row(w, left, [[" ⏻ ", "faint"]], "─", "faint");
+    return row(w, left, [[" ⏻ ", "faint"]], "─", "ghost");
   }
 
   private footer(w: number): string {
     const p = this.p;
     const flags: Span[] = [];
-    const flag = (text: string) => flags.push([` ${text} `, "strong"], ["─", "faint"]);
+    const flag = (text: string) => flags.push([` ${text} `, "strong"], ["─", "ghost"]);
     if (p.authExpired) flag("DROPBOX AUTH EXPIRED · run pnpm auth start");
     else if (p.offline) flag("OFFLINE");
     if (p.diskLow) flag("DISK LOW · PREFETCH PAUSED");
     if (this.notice) flag(this.notice);
-    return row(w, [["─", "faint"], ...flags], [[" ? KEYS ", "faint"], ["─", "faint"]], "─", "faint");
+    return row(w, [["─", "ghost"], ...flags], [[" ? KEYS ", "faint"], ["─", "ghost"]], "─", "ghost");
   }
 
   // Filter prompt or confirm line, drawn over the last body row.

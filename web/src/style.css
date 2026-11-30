@@ -1,16 +1,18 @@
 /* hum (turn 14): monochrome, after the owner's ALTERED editor. Geist Mono at one
    size, rows padded 1ch × 3ch, hairline rules, a selected row is a lighter band.
-   Monochrome (D19, D21): three text levels with hard steps, as in the CLI
-   (src/ui/theme.ts): --hi 64/64 (title, now row, state, toggles on), --fg 40/64
-   (body: up next, tags, time), --dim 16/64 (played, toggles off, indicators). No rounded corners, no shadows, no motion. */
+   Monochrome (D19, D22): grey levels with hard steps, as in the CLI
+   (src/ui/theme.ts): --hi 64/64 (title, now row, state, toggles on), --fg 32/64
+   (body: up next, time, toggles off, icons), --dim 16/64 (played, the playing
+   song's tags, marks, indicators, brand), --ghost 8/64 (header/footer rules). No rounded corners, no shadows, no motion. */
 :root {
   --bg: #101010;
   --row: #171717; /* selected / now row */
   --press: #1b1b1b;
   --line: #1f1f1f;
   --hi: #fff;
-  --fg: #a5a5a5;
+  --fg: #888;
   --dim: #4c4c4c;
+  --ghost: #2e2e2e;
   --accent: var(--hi);
   --size: 13px;
   --px: 3ch;
@@ -87,12 +89,12 @@ input::placeholder {
   align-items: center;
   gap: 2ch;
   padding: calc(var(--py) * 1.5) var(--px);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--ghost);
   white-space: nowrap;
 }
 .brand {
   font-weight: 600;
-  color: var(--fg);
+  color: var(--dim);
 }
 .header .status {
   margin-left: auto;
@@ -161,7 +163,7 @@ input::placeholder {
   white-space: nowrap;
 }
 .tog {
-  color: var(--dim);
+  color: var(--fg);
   padding: var(--py) 1ch;
 }
 .tog.on {
@@ -173,7 +175,7 @@ input::placeholder {
   font-weight: 600;
 }
 .state .dot {
-  color: var(--accent);
+  color: var(--fg);
 }
 .count {
   margin-left: auto;
@@ -320,17 +322,17 @@ input::placeholder {
   color: var(--hi);
 }
 .lrow.nowrow .mk {
-  color: var(--accent);
+  color: var(--fg);
 }
 .lrow .mk.cached {
-  color: var(--fg);
+  color: var(--dim);
 }
 
 /* ── bottom bars: like ALTERED's footer ─ */
 .transport,
 .tabs {
   display: flex;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--ghost);
 }
 .transport button,
 .tabs button {

@@ -1,8 +1,9 @@
 // Look B, "Terminal" (plan-ios §8): the PWA's look, 1:1. Monochrome, Geist
 // Mono at one size (13 pt, no Dynamic Type on purpose), rows padded 1ch × 3ch,
-// hairline rules, monochrome (D19, D21): three text levels with hard
-// steps, as in the CLI (src/ui/theme.ts): hi 64/64 (title, now row, state, toggles
-// on), fg 40/64 (body: up next, tags, time), dim 16/64 (played, toggles off, indicators). Native underneath: haptics, context menus,
+// hairline rules, monochrome (D19, D22): grey levels with hard steps, as
+// in the CLI (src/ui/theme.ts): hi 64/64 (title, now row, state, toggles on), fg 32/64
+// (body: up next, time, toggles off, icons), dim 16/64 (played, the playing song's
+// tags, marks, indicators, brand), ghost 8/64 (header and footer rules). Native underneath: haptics, context menus,
 // the system route picker, safe areas.
 import AuthenticationServices
 import HumCore
@@ -14,8 +15,9 @@ enum Term {
   static let press = Color(hex: 0x1B1B1B)  // fg at 3/64
   static let line = Color(hex: 0x1F1F1F)  // fg at 4/64, ALTERED's border
   static let hi = Color(hex: 0xFFFFFF)
-  static let fg = Color(hex: 0xA5A5A5)  // 40/64 over bg
+  static let fg = Color(hex: 0x888888)  // 32/64 over bg
   static let dim = Color(hex: 0x4C4C4C)  // 16/64 over bg
+  static let ghost = Color(hex: 0x2E2E2E)  // 8/64 over bg, experimental
   static let accent = hi  // monochrome: the highlight is the brightest grey
   static let size: CGFloat = 13
   static let ch: CGFloat = 7.8  // Geist Mono's advance is 0.6 em
@@ -34,7 +36,8 @@ extension Color {
 }
 
 struct HLine: View {
-  var body: some View { Rectangle().fill(Term.line).frame(height: 1) }
+  var color: Color = Term.line
+  var body: some View { Rectangle().fill(color).frame(height: 1) }
 }
 
 struct VLine: View {
@@ -108,7 +111,7 @@ struct TermHeader: View {
 
   var body: some View {
     HStack(spacing: Term.ch * 2) {
-      Text("hum").term(Term.fg, bold: true)
+      Text("hum").term(Term.dim, bold: true)
       if let label = app.profile?.label, label != "hum" { Text(label).term(Term.dim) }
       Spacer(minLength: 0)
       if !app.syncStatus.isEmpty { Text(app.syncStatus).term(Term.dim).lineLimit(1).truncationMode(.tail) }
@@ -116,7 +119,7 @@ struct TermHeader: View {
     .lineLimit(1)
     .padding(.horizontal, Term.px)
     .padding(.vertical, Term.py * 1.5)
-    .overlay(alignment: .bottom) { HLine() }
+    .overlay(alignment: .bottom) { HLine(color: Term.ghost) }
   }
 }
 
@@ -132,7 +135,7 @@ struct TermTransport: View {
       button("Next", "next", bold: false) { p.next() }
     }
     .fixedSize(horizontal: false, vertical: true)
-    .overlay(alignment: .top) { HLine() }
+    .overlay(alignment: .top) { HLine(color: Term.ghost) }
   }
 
   private func button(_ label: String, _ id: String, bold: Bool, _ action: @escaping () -> Void) -> some View {
@@ -166,7 +169,7 @@ struct TermNow: View {
     VStack(alignment: .leading, spacing: 0) {
       VStack(alignment: .leading, spacing: 0) {
         Text(p.current?.name ?? "—").term(bold: true).accessibilityIdentifier("title")
-        Text(p.current?.album ?? "").term(Term.fg)
+        Text(p.current?.album ?? "").term(Term.dim)
       }
       .padding(.horizontal, Term.px)
       .padding(.top, Term.py * 2)
@@ -211,7 +214,7 @@ struct TermNow: View {
   private var status: some View {
     HStack(spacing: 0) {
       HStack(spacing: 0) {
-        if p.playing { Text("● ").term(Term.accent) }
+        if p.playing { Text("● ").term(Term.fg) }
         Text(p.statusText).term(bold: true)
       }
       .padding(.vertical, Term.py)
@@ -229,7 +232,7 @@ struct TermNow: View {
 
   private func toggle(_ label: String, on: Bool, _ action: @escaping () -> Void) -> some View {
     Button(action: action) {
-      Text(label).term(on ? Term.hi : Term.dim).padding(.vertical, Term.py).padding(.horizontal, Term.ch)
+      Text(label).term(on ? Term.hi : Term.fg).padding(.vertical, Term.py).padding(.horizontal, Term.ch)
     }
     .buttonStyle(TermPress())
     .accessibilityIdentifier("toggle.\(label.lowercased())")
@@ -270,12 +273,12 @@ struct TermRolling: View {
           TermRow(p: p, id: id, mark: "", markColor: Term.dim, nameColor: Term.dim, tagColor: Term.dim) { p.playNow(id) }
         }
         if let cur = p.queue.current {
-          TermRow(p: p, id: cur, mark: "▶\u{FE0E}", markColor: Term.accent, nameColor: Term.hi, tagColor: Term.hi, bold: true, band: true, action: nil)
+          TermRow(p: p, id: cur, mark: "▶\u{FE0E}", markColor: Term.fg, nameColor: Term.hi, tagColor: Term.hi, bold: true, band: true, action: nil)
         }
         if !next.isEmpty { TermSect(text: "Next") }
         ForEach(Array(next.enumerated()), id: \.offset) { _, id in
           let m = Mark.of(id, p)
-          TermRow(p: p, id: id, mark: m, markColor: m == "●" ? Term.fg : Term.dim) { p.playNow(id) }
+          TermRow(p: p, id: id, mark: m, markColor: Term.dim) { p.playNow(id) }
         }
       }
     }
@@ -310,7 +313,9 @@ struct TermRow: View {
       } label: {
         HStack(alignment: .firstTextBaseline, spacing: Term.ch * 2) {
           Text(mark).term(markColor).frame(width: Term.ch, alignment: .leading)
-          Text(t.name + (p.liked(id) ? " ♥\u{FE0E}" : "")).term(nameColor, bold: bold).layoutPriority(1)
+          // The heart is quieter than the name, except on played rows, which are all dim.
+          Text("\(Text(t.name).foregroundStyle(nameColor))\(Text(p.liked(id) ? " ♥\u{FE0E}" : "").foregroundStyle(nameColor == Term.dim ? Term.dim : Term.fg))")
+            .font(Term.font(bold)).layoutPriority(1)
           Spacer(minLength: 0)
           Text(t.dims.dropFirst().joined(separator: " / ")).term(tagColor)
         }
@@ -426,10 +431,10 @@ struct TermQueue: View {
         TermSect(text: "\(p.queue.order.count.formatted()) in queue · \(p.queue.shuffle ? "shuffled" : "in order")")
         ForEach(Array(ids.enumerated()), id: \.offset) { i, id in
           if i == 0 {
-            TermRow(p: p, id: id, mark: "▶\u{FE0E}", markColor: Term.accent, nameColor: Term.hi, tagColor: Term.hi, bold: true, band: true, action: nil)
+            TermRow(p: p, id: id, mark: "▶\u{FE0E}", markColor: Term.fg, nameColor: Term.hi, tagColor: Term.hi, bold: true, band: true, action: nil)
           } else {
             let m = Mark.of(id, p)
-            TermRow(p: p, id: id, mark: m, markColor: m == "●" ? Term.fg : Term.dim) { p.jumpTo(start + i) }
+            TermRow(p: p, id: id, mark: m, markColor: Term.dim) { p.jumpTo(start + i) }
           }
         }
       }

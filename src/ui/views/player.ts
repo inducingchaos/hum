@@ -10,24 +10,25 @@ import { blank, pad, row, truncate, width, type Span } from "../text.ts";
 
 export const MARK: Record<CacheMark, string> = { cached: "●", downloading: "◐", missing: "○" };
 
-export function statusLabel(p: Player): Span {
+// The play-state icon is quieter than its word.
+export function statusLabel(p: Player): Span[] {
   switch (p.status) {
-    case "playing": return ["▶ PLAYING", "strong"];
-    case "buffering": return ["▶ BUFFERING", "bright"];
-    case "paused": return ["❚❚ PAUSED", "strong"];
-    case "ended": return ["■ END OF QUEUE", "strong"];
-    default: return ["■ STOPPED", "faint"];
+    case "playing": return [["▶ ", "none"], ["PLAYING", "strong"]];
+    case "buffering": return [["▶ ", "none"], ["BUFFERING", "bright"]];
+    case "paused": return [["❚❚ ", "none"], ["PAUSED", "strong"]];
+    case "ended": return [["■ ", "none"], ["END OF QUEUE", "strong"]];
+    default: return [["■ STOPPED", "faint"]];
   }
 }
 
-// Toggles: on is full white like the state, off is faint like the indicators.
-const toggle = (on: boolean): Style => (on ? "bright" : "faint");
+// Toggles: on is full white like the state, off is body grey.
+const toggle = (on: boolean): Style => (on ? "bright" : "none");
 
 // A song name padded to `w` columns, with the heart right after it for favourites.
 export function nameCell(name: string, fav: boolean, w: number, st: Style = "none"): Span[] {
   const t = truncate(name, fav ? w - 2 : w);
   const used = width(t) + (fav ? 2 : 0);
-  return [[t, st], [fav ? " ♥" : "", st === "strong" ? "bright" : st], [" ".repeat(Math.max(0, w - used))]];
+  return [[t, st], [fav ? " ♥" : "", st === "faint" ? "faint" : "none"], [" ".repeat(Math.max(0, w - used))]];
 }
 
 export function modeSpans(p: Player): Span[] {
@@ -50,8 +51,8 @@ export function playerView(p: Player, w: number, h: number): string[] {
   if (!t) {
     lines.push(row(w, [[" NOTHING QUEUED", "strong"]]), row(w, [[" press / to pick a filter", "faint"]]));
   } else {
-    lines.push(row(w, [[" "], [t.name.toUpperCase(), "strong"], [p.isFav(t.id) ? "  ♥" : "", "bright"]]));
-    lines.push(row(w, [[` ${albumOf(t)}`, "none"]]));
+    lines.push(row(w, [[" "], [t.name.toUpperCase(), "strong"], [p.isFav(t.id) ? "  ♥" : "", "none"]]));
+    lines.push(row(w, [[` ${albumOf(t)}`, "faint"]]));
     lines.push(blank(w));
     const time = `${fmtTime(p.pos)} / ${fmtTime(p.dur)}`;
     const barW = Math.max(4, inner - width(time) - 2);
@@ -61,7 +62,7 @@ export function playerView(p: Player, w: number, h: number): string[] {
   lines.push(blank(w));
   const q = p.queue;
   const where: Span[] = q.order.length ? [[`${(q.cursor + 1).toLocaleString()} / ${q.order.length.toLocaleString()} `, "faint"]] : [];
-  lines.push(row(w, [[" "], statusLabel(p), ["   "], ...modeSpans(p)], where));
+  lines.push(row(w, [[" "], ...statusLabel(p), ["   "], ...modeSpans(p)], where));
   const f = p.filterText;
   lines.push(row(w, [[" FILTER  ", "faint"], [f || "everything"], [` · ${plural(p.pool.length, "song")}`, "faint"]]));
   lines.push(blank(w));
@@ -95,11 +96,11 @@ function rolling(p: Player, curId: string, w: number, rows: number): string[] {
   const out: string[] = Array.from({ length: above - Math.max(1, played.length) }, () => blank(w));
   if (!played.length) out.push(line("↑ PLAYED", "faint", [" "], undefined, "faint", "faint", "— nothing yet"));
   played.forEach((id, i) => out.push(line(i === 0 ? "↑ PLAYED" : "", "faint", [" "], id, "faint", "faint")));
-  out.push(line("NOW", "strong", ["▶", "strong"], curId, "strong", "bright"));
+  out.push(line("NOW", "label", ["▶", "label"], curId, "strong", "bright"));
   if (!next.length) out.push(line("↓ NEXT", "faint", [" "], undefined, "faint", "faint", "— end of queue"));
   next.forEach((id, i) => {
     const mark = p.mark(id);
-    out.push(line(i === next.length - 1 ? "↓ NEXT" : "", "faint", [MARK[mark], mark === "cached" ? "none" : "faint"], id, "none", "none"));
+    out.push(line(i === next.length - 1 ? "↓ NEXT" : "", "faint", [MARK[mark], "faint"], id, "none", "none"));
   });
   return out;
 }

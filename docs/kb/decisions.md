@@ -149,10 +149,16 @@ Turn 16 answers: Apple Developer Program (paid) available; XcodeGen via `brew in
 - CLI: `src/ui/theme.ts` styles `strong`/`bright`/`label`/`none`/`mid`/`faint`; every span is painted, so unstyled text is fg, not the terminal default. Web: `--hi/--fg/--mid/--dim` (the `.dim` class now means secondary, 50%). iOS Terminal: `Term.hi/fg/mid/dim`, bold text defaults to hi, `TermRow.tagColor`.
 - e2e (`e2e/smoke.exp`): three regexes had fixed gaps (`.{0,12}`, `.{0,20}`) between spans; truecolor codes are ~20 chars, so they are now `.{0,60}`. (Turn 22's orange truecolor code already overflowed the NOW → ▶ gap.)
 
-## D21: Three grey levels, hard steps (accepted 2026-11-30, turn 23)
+## D21: Three grey levels, hard steps (accepted 2026-11-30, turn 23; refined by D22)
 
 - Owner (about the TUI, synced everywhere): D20 felt too gradated; wanted more brutal contrast, allowed to deviate from ALTERED's exact tiers but keep fractional lightness.
 - Three text levels, each a 64th fraction of the way from the `#101010` background to white: **hi** 64/64 `#FFFFFF`, **fg** 40/64 `#A5A5A5`, **dim** 16/64 `#4C4C4C`. The 50% level is gone.
 - Rules: a list row is one band, so name and tags always share a level (played: dim; now: hi, all of it; up next: fg). Indicators are dim: FILTER, ↑ PLAYED, ↓ NEXT, `5 / 12`, `? KEYS`, ⏻, song counts, rules, empty progress. Toggles: on = hi (like PLAYING/PAUSED, which stay hi bold), off = dim. Body is fg: the playing song's tags at the top, the time, the filter value, the profile label (fg bold).
 - Layout: the rolling list's labels (↑ PLAYED / NOW / ↓ NEXT) are left-aligned in their column (were right-aligned), like every other column. The top title keeps two spaces before its heart; the list keeps one (owner: leave it).
 - CLI styles: `strong`, `bright`, `label`, `none`, `faint` (`mid` removed). Web: `--hi/--fg/--dim` (`--mid` removed). iOS: `Term.hi/fg/dim` (`Term.mid` removed). Prose on the iOS sign-in screen stays fg so it is readable.
+
+## D22: 50% body, a 12.5% ghost level, quieter details (accepted 2026-11-30, turn 23)
+
+- Owner's revision of D21, now that three levels made the choices clear. Levels: hi 64/64 `#FFFFFF`, **fg 32/64 `#888888`** (was 40/64), dim 16/64 `#4C4C4C`, and an experimental **ghost 8/64 `#2E2E2E`**, used only for the header and footer rules.
+- Changes from D21: the profile label is dim (bold); the big title's heart is fg; the playing song's tags under the title are dim; disabled toggles are fg (enabled stay hi); cache marks are always dim, cached or not; on the now row, NOW, ▶ and the heart are fg, while the name and tags stay hi; the play-state icon (▶ / ❚❚ / ■) is fg and the word (PLAYING / PAUSED) stays hi bold.
+- CLI styles: `strong`, `bright`, `label` (fg bold), `none`, `brand` (dim bold), `faint`, `ghost`. `statusLabel()` now returns two spans. Web: `--ghost` on `.header` and `.transport/.tabs` top borders. iOS: `Term.ghost` on the header and transport `HLine`s; `TermRow` draws the heart separately.

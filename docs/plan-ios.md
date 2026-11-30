@@ -121,7 +121,7 @@ Shared screens: sign-in (profile paste → Dropbox), syncing, player. Tabs: **No
   status row, filter row, notice, rolling list with `○ ● ◐ ▶` marks), filter editor with chips, QUEUE,
   SYS (key/value rows, button rows, log), bottom transport (Prev | Play | Next) and tabs (Now | Queue | Sys).
 - Geist Mono Regular/SemiBold 13 pt, `#0c0c0c` / `#161616` / `#222` / `#ececec` / `#9a9a9a` / `#5f5f5f`,
-  accent `#FF8000`. **Turn 23 (D19–D21):** bg `#101010`, row `#171717`, rule `#1F1F1F`; text levels hi `#FFFFFF` / fg `#A5A5A5` / dim `#4C4C4C` (64/64, 40/64, 16/64); accent = hi (`#404040` in light mode for the Native look). Light haptic on transport taps. Long-press a row: native context menu (Play now / Like).
+  accent `#FF8000`. **Turn 23 (D19–D22):** bg `#101010`, row `#171717`, rule `#1F1F1F` (header/footer rules ghost `#2E2E2E`); text levels hi `#FFFFFF` / fg `#888888` / dim `#4C4C4C` (64/64, 32/64, 16/64); accent = hi (`#404040` in light mode for the Native look). Light haptic on transport taps. Long-press a row: native context menu (Play now / Like).
 
 ## 9. Demo mode (Simulator, CI, screenshots)
 

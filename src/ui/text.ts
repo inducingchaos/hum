@@ -38,7 +38,7 @@ function paint(spans: Span[], budget: number): [string, number] {
     if (used >= budget) break;
     const t = truncate(text, budget - used);
     if (!t) continue;
-    out += style[st ?? "none"] + t + RESET; // unstyled text is body (40/64)
+    out += style[st ?? "none"] + t + RESET; // unstyled text is body (32/64)
     used += width(t);
   }
   return [out, used];
