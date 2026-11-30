@@ -188,3 +188,10 @@ Created the private GitHub repo (now `inducingchaos/hum`, public since turn 16) 
 - Owner asked for the accent to be a hard-set #FF8000. Web (`--accent`) and iOS (`Term.accent`, AccentColor asset) were already #FF8000; the CLI used a configurable ANSI colour. Now `src/ui/theme.ts` emits truecolor `38;2;255;128;0` and the `accent` setting (type, default, README example) is removed.
 - Checks: cloud container has no `node_modules`, so `pnpm typecheck` (missing bun types) and the web test file (missing fflate) fail as they did before the change; the other 47 CLI tests pass. TUI is not run here (Mac-only suites), so the owner should eyeball `pnpm play` for the colour.
 - **Next:** unchanged from turn 17.
+
+## 2026-11-30 · Turn 23: ALTERED monochrome palette, no colour (model: Opus 5.5)
+
+- Owner asked to match the monochromatic theme of their ALTERED project, from its branch with `mktg` in the name (read-only shallow clone into the session scratchpad; nothing written there). Decision and values: D19.
+- Changed: `src/ui/theme.ts` (accent truecolor white), `web/src/style.css`, `web/public/{icon.svg,manifest.webmanifest}`, `web/index.html` (PWA frozen: code only, no deploy), `ios/Hum/UI/Terminal/Terminal.swift` (palette), `ios/Hum/UI/Native/Native.swift` (`.orange` → accent), AccentColor asset (light `#404040`, dark white), app icon PNG (pixel remap, orange bar → white, greys only).
+- TUI and iOS look not eyeballed here: owner should glance at `pnpm play` and the next iOS CI screenshots.
+- **Next:** unchanged from turn 17.

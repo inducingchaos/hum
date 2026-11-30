@@ -153,7 +153,7 @@ Same defaults as the CLI's first launch: shuffle on, repeat all, dedupe on, filt
 
 ## 10. UI (answer 8a: TUI layout + peach accent, ALTERED type/spacing/bottom bar)
 
-**Turn 14: restyled after the owner's ALTERED editor, see D16 (monochrome, Geist Mono 13 px, 1ch × 3ch rows, #FF8000 accent sparingly).** Originally: dark, peach accent, one size, uppercase labels, no rounded corners, no shadows, no transitions. Respects the iPhone's safe areas (notch, home bar).
+**Turn 14: restyled after the owner's ALTERED editor, see D16 (monochrome, Geist Mono 13 px, 1ch × 3ch rows, #FF8000 accent sparingly). Turn 23: palette moved to ALTERED's monochrome greys, accent = white, see D19.** Originally: dark, peach accent, one size, uppercase labels, no rounded corners, no shadows, no transitions. Respects the iPhone's safe areas (notch, home bar).
 
 **Player (default view)**
 ```

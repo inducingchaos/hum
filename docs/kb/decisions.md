@@ -133,3 +133,11 @@ Turn 16 answers: Apple Developer Program (paid) available; XcodeGen via `brew in
 - **Tests and docs use a made-up taxonomy** (times of day / colours / shades) that keeps the old edge cases: an exact name that is also a prefix, an ambiguous cross-level prefix, a hyphenated name. The Mac-only e2e scripts pick their values from the owner's own library at run time (`e2e/values.ts`).
 - **History:** the owner chose to squash all history into one commit and force-push (the repo stayed public meanwhile). Old session branches deleted.
 - **PWA frozen:** `web/vercel.json` turns git deployments off; the installed PWA keeps its last build.
+
+## D19: ALTERED monochrome palette, no colour (accepted 2026-11-30, turn 23)
+
+- Owner asked for the colours to match the monochromatic theme of their ALTERED project's marketing-site branch (its `styles/colors/definitions.css`): greys only, no colour.
+- ALTERED's dark mode: background 4/64 lightness, foreground 100%, borders = foreground at 4/64 alpha; its monochrome palette replaces the orange accent with greys and makes the highlight (selection) the foreground.
+- hum, all three surfaces (CLI accent, PWA CSS + icon + manifest, iOS Terminal palette + AccentColor asset + app icon): bg `#101010`, row `#171717` (fg at 2/64), press `#1B1B1B` (3/64), line `#1F1F1F` (4/64), fg `#FFFFFF`, mid `#9F9F9F` (40/64), dim `#606060` (24/64), accent = fg `#FFFFFF`. The AccentColor asset is `#404040` in light mode (ALTERED's light foreground), white in dark. Native look's `.orange` notices/errors use the accent.
+- Rejected: ALTERED's literal `accent-monochrome-dark` (`#404040`) as hum's accent: it is a focus-ring colour and would make hum's highlighted text (now playing, notices, errors) near-invisible on the dark background. Highlights now stand out by white vs mid/dim and bold, as ALTERED's monochrome selection does.
+- Supersedes the `#FF8000` accent from D16/turn 22.

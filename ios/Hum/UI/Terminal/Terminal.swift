@@ -1,20 +1,20 @@
 // Look B, "Terminal" (plan-ios §8): the PWA's look, 1:1. Monochrome, Geist
 // Mono at one size (13 pt, no Dynamic Type on purpose), rows padded 1ch × 3ch,
-// hairline rules, one orange accent. Native underneath: haptics, context menus,
+// hairline rules, ALTERED's monochrome palette (greys on its 1/64 ratios, no colour). Native underneath: haptics, context menus,
 // the system route picker, safe areas.
 import AuthenticationServices
 import HumCore
 import SwiftUI
 
 enum Term {
-  static let bg = Color(hex: 0x0C0C0C)
-  static let row = Color(hex: 0x161616)
-  static let press = Color(hex: 0x1C1C1C)
-  static let line = Color(hex: 0x222222)
-  static let fg = Color(hex: 0xECECEC)
-  static let mid = Color(hex: 0x9A9A9A)
-  static let dim = Color(hex: 0x5F5F5F)
-  static let accent = Color(hex: 0xFF8000)
+  static let bg = Color(hex: 0x101010)  // 4/64
+  static let row = Color(hex: 0x171717)  // fg at 2/64 over bg
+  static let press = Color(hex: 0x1B1B1B)  // fg at 3/64
+  static let line = Color(hex: 0x1F1F1F)  // fg at 4/64, ALTERED's border
+  static let fg = Color(hex: 0xFFFFFF)
+  static let mid = Color(hex: 0x9F9F9F)  // 40/64
+  static let dim = Color(hex: 0x606060)  // 24/64
+  static let accent = Color(hex: 0xFFFFFF)  // monochrome: the highlight is the foreground
   static let size: CGFloat = 13
   static let ch: CGFloat = 7.8  // Geist Mono's advance is 0.6 em
   static let px = ch * 3

@@ -11,8 +11,8 @@ app (the owner's challenge):
 
 - **Native** (look A): as much stock SwiftUI as possible. Liquid Glass tab bar with a mini player
   accessory, SF Symbols, context menus, swipe actions, sheets, `Form`. Still reads as "our" minimal player.
-- **Terminal** (look B): the PWA's look 1:1 (Geist Mono 13 pt, monochrome, hairline rules, one orange
-  accent), drawn with SwiftUI, with native behaviour underneath (haptics, context menus on long-press,
+- **Terminal** (look B): the PWA's look 1:1 (Geist Mono 13 pt, monochrome, hairline rules, ALTERED's
+  monochrome palette, D19), drawn with SwiftUI, with native behaviour underneath (haptics, context menus on long-press,
   Dynamic Type off on purpose, safe areas).
 
 Switch in SYS / Settings (`Look`). Both drive the same player model, so switching is instant and loses nothing.
@@ -121,7 +121,7 @@ Shared screens: sign-in (profile paste → Dropbox), syncing, player. Tabs: **No
   status row, filter row, notice, rolling list with `○ ● ◐ ▶` marks), filter editor with chips, QUEUE,
   SYS (key/value rows, button rows, log), bottom transport (Prev | Play | Next) and tabs (Now | Queue | Sys).
 - Geist Mono Regular/SemiBold 13 pt, `#0c0c0c` / `#161616` / `#222` / `#ececec` / `#9a9a9a` / `#5f5f5f`,
-  accent `#FF8000`. Light haptic on transport taps. Long-press a row: native context menu (Play now / Like).
+  accent `#FF8000`. **Turn 23 (D19):** `#101010` / `#171717` / `#1F1F1F` / `#FFFFFF` / `#9F9F9F` / `#606060`, accent = foreground (white; `#404040` in light mode for the Native look). Light haptic on transport taps. Long-press a row: native context menu (Play now / Like).
 
 ## 9. Demo mode (Simulator, CI, screenshots)
 

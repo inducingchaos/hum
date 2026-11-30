@@ -1,5 +1,5 @@
-// Terminal default colors plus one hard-set accent, #FF8000 (truecolor), same as the web and iOS apps.
-const ACCENT = "38;2;255;128;0";
+// Terminal default colors plus one hard-set accent: white (truecolor), ALTERED's monochrome palette, same as the web and iOS apps.
+const ACCENT = "38;2;255;255;255";
 const code = (n: number | string) => `\x1b[${n}m`;
 
 export const RESET = code(0);

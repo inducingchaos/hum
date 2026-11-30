@@ -101,7 +101,7 @@ struct NativeNow: View {
           toggles
           filterButton
           if !p.notice.isEmpty {
-            Label(p.notice, systemImage: "info.circle").font(.footnote).foregroundStyle(.orange).accessibilityIdentifier("notice")
+            Label(p.notice, systemImage: "info.circle").font(.footnote).foregroundStyle(Color.accentColor).accessibilityIdentifier("notice")
           }
           upNext
         }
@@ -343,7 +343,7 @@ struct NativeFilter: View {
           Text("Liked")
         }
         if !err.isEmpty {
-          Section { Text(err).foregroundStyle(.orange).accessibilityIdentifier("filter.error") }
+          Section { Text(err).foregroundStyle(Color.accentColor).accessibilityIdentifier("filter.error") }
         }
       }
       .navigationTitle("Filter")
@@ -393,7 +393,7 @@ struct NativeQueue: View {
             NativeRow(p: p, id: id, nowPlaying: i == 0) { if i > 0 { p.jumpTo(start + i) } }
               .swipeActions(edge: .trailing) {
                 Button(p.liked(id) ? "Unlike" : "Like", systemImage: p.liked(id) ? "heart.slash" : "heart") { p.toggleLike(id) }
-                  .tint(.orange)
+                  .tint(.accentColor)
               }
               .swipeActions(edge: .leading) {
                 Button("Play Now", systemImage: "play.fill") { p.playNow(id) }.tint(.accentColor)
@@ -512,7 +512,7 @@ struct NativeSignIn: View {
           .padding(.vertical, 8)
         }
         if !app.error.isEmpty {
-          Section { Text(app.error).foregroundStyle(.orange).accessibilityIdentifier("error") }
+          Section { Text(app.error).foregroundStyle(Color.accentColor).accessibilityIdentifier("error") }
         }
         if app.profile == nil {
           Section {
