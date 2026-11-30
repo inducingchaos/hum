@@ -142,9 +142,17 @@ Turn 16 answers: Apple Developer Program (paid) available; XcodeGen via `brew in
 - Rejected: ALTERED's literal `accent-monochrome-dark` (`#404040`) as hum's accent: it is a focus-ring colour and would make hum's highlighted text (now playing, notices, errors) near-invisible on the dark background. Highlights now stand out by white vs mid/dim and bold, as ALTERED's monochrome selection does.
 - Supersedes the `#FF8000` accent from D16/turn 22.
 
-## D20: Four semantic grey tiers (accepted 2026-11-30, turn 23)
+## D20: Four semantic grey tiers (accepted 2026-11-30, turn 23; superseded by D21)
 
 - Owner, about the terminal UI mainly, synced across all three: use brightness for meaning. ALTERED's site uses exactly four text tiers (foreground at 64/64, 48/64, 32/64, 16/64: bold/headings, body, secondary, faint), so hum uses the same, blended over `#101010`: **hi** `#FFFFFF`, **fg** `#C3C3C3`, **mid** `#888888`, **dim** `#4C4C4C`.
 - Mapping: NOW, ▶, the playing name, the big title, PLAYING/PAUSED → hi bold. Up-next names, the playing song's tags, enabled toggles, body values → fg. Played names, up-next tags, disabled toggles, labels/counters → mid. Played tags, rules, empty progress, the PLAYED label → dim. The profile label in the header is fg bold (a little dimmer than the title).
 - CLI: `src/ui/theme.ts` styles `strong`/`bright`/`label`/`none`/`mid`/`faint`; every span is painted, so unstyled text is fg, not the terminal default. Web: `--hi/--fg/--mid/--dim` (the `.dim` class now means secondary, 50%). iOS Terminal: `Term.hi/fg/mid/dim`, bold text defaults to hi, `TermRow.tagColor`.
 - e2e (`e2e/smoke.exp`): three regexes had fixed gaps (`.{0,12}`, `.{0,20}`) between spans; truecolor codes are ~20 chars, so they are now `.{0,60}`. (Turn 22's orange truecolor code already overflowed the NOW → ▶ gap.)
+
+## D21: Three grey levels, hard steps (accepted 2026-11-30, turn 23)
+
+- Owner (about the TUI, synced everywhere): D20 felt too gradated; wanted more brutal contrast, allowed to deviate from ALTERED's exact tiers but keep fractional lightness.
+- Three text levels, each a 64th fraction of the way from the `#101010` background to white: **hi** 64/64 `#FFFFFF`, **fg** 40/64 `#A5A5A5`, **dim** 16/64 `#4C4C4C`. The 50% level is gone.
+- Rules: a list row is one band, so name and tags always share a level (played: dim; now: hi, all of it; up next: fg). Indicators are dim: FILTER, ↑ PLAYED, ↓ NEXT, `5 / 12`, `? KEYS`, ⏻, song counts, rules, empty progress. Toggles: on = hi (like PLAYING/PAUSED, which stay hi bold), off = dim. Body is fg: the playing song's tags at the top, the time, the filter value, the profile label (fg bold).
+- Layout: the rolling list's labels (↑ PLAYED / NOW / ↓ NEXT) are left-aligned in their column (were right-aligned), like every other column. The top title keeps two spaces before its heart; the list keeps one (owner: leave it).
+- CLI styles: `strong`, `bright`, `label`, `none`, `faint` (`mid` removed). Web: `--hi/--fg/--dim` (`--mid` removed). iOS: `Term.hi/fg/dim` (`Term.mid` removed). Prose on the iOS sign-in screen stays fg so it is readable.

@@ -1,16 +1,15 @@
 /* hum (turn 14): monochrome, after the owner's ALTERED editor. Geist Mono at one
    size, rows padded 1ch × 3ch, hairline rules, a selected row is a lighter band.
-   ALTERED's monochrome palette (D19, D20): greys only, four text tiers like its
-   site: --hi 100% (what matters: title, now row, state), --fg 75% (body, up next,
-   toggles on), --mid 50% (secondary, played, toggles off), --dim 25% (faint). No rounded corners, no shadows, no motion. */
+   Monochrome (D19, D21): three text levels with hard steps, as in the CLI
+   (src/ui/theme.ts): --hi 64/64 (title, now row, state, toggles on), --fg 40/64
+   (body: up next, tags, time), --dim 16/64 (played, toggles off, indicators). No rounded corners, no shadows, no motion. */
 :root {
   --bg: #101010;
   --row: #171717; /* selected / now row */
   --press: #1b1b1b;
   --line: #1f1f1f;
   --hi: #fff;
-  --fg: #c3c3c3;
-  --mid: #888;
+  --fg: #a5a5a5;
   --dim: #4c4c4c;
   --accent: var(--hi);
   --size: 13px;
@@ -69,8 +68,7 @@ input::placeholder {
   color: var(--dim);
 }
 
-.dim { color: var(--mid); } /* secondary text */
-.mid { color: var(--mid); }
+.dim { color: var(--dim); } /* indicators */
 .accent { color: var(--accent); }
 .err { color: var(--accent); }
 .grow { flex: 1; }
@@ -98,7 +96,7 @@ input::placeholder {
 }
 .header .status {
   margin-left: auto;
-  color: var(--mid);
+  color: var(--dim);
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -153,7 +151,7 @@ input::placeholder {
   background: var(--hi);
 }
 .time {
-  color: var(--mid);
+  color: var(--fg);
   font-variant-numeric: tabular-nums;
 }
 .status-row {
@@ -163,11 +161,11 @@ input::placeholder {
   white-space: nowrap;
 }
 .tog {
-  color: var(--mid);
+  color: var(--dim);
   padding: var(--py) 1ch;
 }
 .tog.on {
-  color: var(--fg);
+  color: var(--hi);
 }
 .state {
   padding: var(--py) 1ch;
@@ -180,7 +178,7 @@ input::placeholder {
 .count {
   margin-left: auto;
   padding: var(--py) 1ch;
-  color: var(--mid);
+  color: var(--dim);
 }
 .filter {
   display: flex;
@@ -229,11 +227,11 @@ input::placeholder {
 .chip {
   border: 1px solid var(--line);
   padding: 0.5ch 1.25ch;
-  color: var(--mid);
+  color: var(--fg);
 }
 .chip.on {
-  border-color: var(--fg);
-  color: var(--fg);
+  border-color: var(--hi);
+  color: var(--hi);
   background: var(--row);
 }
 .chip.none {
@@ -300,13 +298,13 @@ input::placeholder {
 .lrow .pth {
   flex: 1;
   min-width: 0;
-  color: var(--mid);
+  color: var(--fg);
   overflow: hidden;
   text-overflow: ellipsis;
   text-align: right;
 }
 .lrow.played .nm {
-  color: var(--mid);
+  color: var(--dim);
 }
 .lrow.played .pth {
   color: var(--dim);
@@ -319,13 +317,13 @@ input::placeholder {
   color: var(--hi);
 }
 .lrow.nowrow .pth {
-  color: var(--fg);
+  color: var(--hi);
 }
 .lrow.nowrow .mk {
   color: var(--accent);
 }
 .lrow .mk.cached {
-  color: var(--mid);
+  color: var(--fg);
 }
 
 /* ── bottom bars: like ALTERED's footer ─ */
@@ -351,7 +349,7 @@ input::placeholder {
   padding-bottom: env(safe-area-inset-bottom);
 }
 .tabs button {
-  color: var(--mid);
+  color: var(--dim);
 }
 .tabs button.on {
   color: var(--hi);
@@ -374,7 +372,7 @@ input::placeholder {
   opacity: 0.4;
 }
 .link {
-  color: var(--mid);
+  color: var(--fg);
   padding: var(--py) 0;
 }
 .code {
@@ -408,7 +406,7 @@ input::placeholder {
   border-bottom: 1px solid var(--line);
 }
 .kvrow span:first-child {
-  color: var(--mid);
+  color: var(--dim);
   flex: none;
 }
 .kvrow span:last-child {
@@ -423,14 +421,14 @@ input::placeholder {
 .btnrow button {
   flex: 1 0 auto;
   padding: var(--py) var(--px);
-  color: var(--mid);
+  color: var(--dim);
   text-align: center;
 }
 .btnrow button + button {
   border-left: 1px solid var(--line);
 }
 .btnrow button.on {
-  color: var(--fg);
+  color: var(--hi);
   background: var(--row);
 }
 .loghead {
@@ -446,5 +444,5 @@ input::placeholder {
   padding: 0.25ch 0;
 }
 .log .bg {
-  color: var(--mid);
+  color: var(--dim);
 }

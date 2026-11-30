@@ -231,7 +231,7 @@ Hand-rolled ANSI (answer 13a): alternate screen, hidden cursor, raw-mode stdin, 
 
 Terminal state is always restored (normal screen, cursor visible, cooked mode) on quit, Ctrl+C, SIGTERM, uncaught errors, and crashes.
 
-**Palette (superseded, D19/D20: four truecolor grey tiers, `src/ui/theme.ts`):** the terminal's default foreground and background, plus **one accent** taken from the ANSI palette so it follows the Ghostty theme. **ASSUMPTION:** yellow, changeable in `config.local.json`. Styles used: accent, bold, dim, and inverse for the selection. Labels are uppercase and the body text is plain.
+**Palette (superseded, D19–D21: three truecolor grey levels, `src/ui/theme.ts`):** the terminal's default foreground and background, plus **one accent** taken from the ANSI palette so it follows the Ghostty theme. **ASSUMPTION:** yellow, changeable in `config.local.json`. Styles used: accent, bold, dim, and inverse for the selection. Labels are uppercase and the body text is plain.
 
 **Target size:** it looks right at 80×24 and above. Below 60×12 it shows a single `TOO SMALL` line.
 

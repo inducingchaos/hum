@@ -82,7 +82,7 @@ export class App {
     const name = this.help ? "KEYS" : VIEW_NAME[this.view];
     const left: Span[] = [[` ${profile().label.toUpperCase()} `, "label"]];
     if (name) left.push(["· ", "faint"], [`${name} `, "strong"]);
-    return row(w, left, [[" ⏻ ", "mid"]], "─", "faint");
+    return row(w, left, [[" ⏻ ", "faint"]], "─", "faint");
   }
 
   private footer(w: number): string {
@@ -93,7 +93,7 @@ export class App {
     else if (p.offline) flag("OFFLINE");
     if (p.diskLow) flag("DISK LOW · PREFETCH PAUSED");
     if (this.notice) flag(this.notice);
-    return row(w, [["─", "faint"], ...flags], [[" ? KEYS ", "mid"], ["─", "faint"]], "─", "faint");
+    return row(w, [["─", "faint"], ...flags], [[" ? KEYS ", "faint"], ["─", "faint"]], "─", "faint");
   }
 
   // Filter prompt or confirm line, drawn over the last body row.
@@ -108,8 +108,8 @@ export class App {
     const bad = parsed.terms.find((t) => t.kind !== "ok");
     if (bad?.kind === "ambiguous") right.push([`${bad.term}? ${bad.matches.join(" · ")} `, "bright"]);
     else if (bad) right.push([`${bad.term}? no such folder `, "bright"]);
-    else right.push([`→ ${plural(count, "song")} `, count ? "mid" : "bright"]);
-    const hint: Span[] = this.prompt ? [] : [[` now: ${this.p.filterText || "everything"} · all = everything · TAB completes`, "mid"]];
+    else right.push([`→ ${plural(count, "song")} `, count ? "faint" : "bright"]);
+    const hint: Span[] = this.prompt ? [] : [[` now: ${this.p.filterText || "everything"} · all = everything · TAB completes`, "faint"]];
     return row(w, [[" FILTER › ", "strong"], [this.prompt], ["█", "bright"], ...hint], right);
   }
 

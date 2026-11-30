@@ -118,7 +118,7 @@ export class TreeState {
 export function treeView(tree: TreeState, playingId: string | undefined, w: number, h: number): string[] {
   const rows = tree.rows();
   const lines: string[] = [
-    row(w, [[" TREE  ", "strong"], ["tracks/", "mid"]], [[`${tree.total.toLocaleString()} FILES `, "mid"]]),
+    row(w, [[" TREE  ", "strong"], ["tracks/", "faint"]], [[`${tree.total.toLocaleString()} FILES `, "faint"]]),
   ];
   const listH = h - 1;
   const top = tree.list.window(rows.length, listH);
@@ -140,7 +140,7 @@ export function treeView(tree: TreeState, playingId: string | undefined, w: numb
       st = playing ? "strong" : "none";
     }
     if (i === tree.list.sel) lines.push(row(w, [[pad(left, w - right.length) + right, "inverse"]]));
-    else lines.push(row(w, [[left, st]], [[right, r.file ? "mid" : st]]));
+    else lines.push(row(w, [[left, st]], [[right, r.file ? "faint" : st]]));
   }
   while (lines.length < h) lines.push(blank(w));
   return lines.slice(0, h);

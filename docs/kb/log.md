@@ -202,3 +202,10 @@ Created the private GitHub repo (now `inducingchaos/hum`, public since turn 16) 
 - Rendered the TUI player view with a stub player and fixture-style names to check it (not committed). `pnpm test` 50/50, `pnpm typecheck`, `pnpm web:check` green; iOS on CI.
 - **Mac-only suites touched** (TUI styles, `e2e/smoke.exp` regexes): owner runs `pnpm test:e2e` and eyeballs `pnpm play`.
 - **Next:** unchanged from turn 17.
+
+## 2026-11-30 · Turn 23c: harder contrast, three grey levels (model: Opus 5.5)
+
+- Owner wanted less gradation, more contrast. D21: hi 64/64, fg 40/64, dim 16/64; one level per row band; indicators dim; toggles hi/dim; list labels left-aligned. Synced to web and iOS Terminal.
+- Checked with a stub render of the TUI player view (scratch only). `pnpm test`, `pnpm typecheck`, `pnpm web:check` green; iOS on CI.
+- **Mac-only:** owner eyeballs `pnpm play`, runs `pnpm test:e2e`.
+- **Next:** unchanged from turn 17.

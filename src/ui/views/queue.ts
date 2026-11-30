@@ -10,7 +10,7 @@ export function queueView(p: Player, list: ListState, w: number, h: number): str
   const order = p.queue.order;
   const cur = p.queue.cursor;
   const lines: string[] = [
-    row(w, [[" QUEUE  ", "strong"], [`${plural(order.length, "song")} · ${p.filterText || "everything"}`, "mid"]]),
+    row(w, [[" QUEUE  ", "strong"], [`${plural(order.length, "song")} · ${p.filterText || "everything"}`, "faint"]]),
   ];
   const listH = h - 1;
   const top = list.window(order.length, listH);
@@ -24,7 +24,7 @@ export function queueView(p: Player, list: ListState, w: number, h: number): str
     const text = ` ${mark} ${pad(t.name + (p.isFav(t.id) ? " ♥" : ""), nameW)}  `;
     const right = ` ${folderOf(t)}  ${fmtTime(t.duration).padStart(7)} `;
     if (i === list.sel) lines.push(row(w, [[pad(text, w - right.length) + right, "inverse"]]));
-    else lines.push(row(w, [[text, isCur ? "strong" : past ? "mid" : "none"]], [[right, isCur ? "none" : past ? "faint" : "mid"]]));
+    else lines.push(row(w, [[text, isCur ? "strong" : past ? "faint" : "none"]], [[right, isCur ? "bright" : past ? "faint" : "none"]]));
   }
   while (lines.length < h) lines.push(blank(w));
   return lines.slice(0, h);
